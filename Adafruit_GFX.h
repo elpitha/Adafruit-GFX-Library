@@ -27,6 +27,11 @@ class Adafruit_GFX : public Print {
   virtual void writeFastVLine(int16_t x, int16_t y, int16_t h, uint16_t color);
   virtual void writeFastHLine(int16_t x, int16_t y, int16_t w, uint16_t color);
   virtual void writeLine(int16_t x0, int16_t y0, int16_t x1, int16_t y1, uint16_t color);
+
+  virtual void Pentagram(int16_t x0, int16_t y0, int16_t r, uint16_t color)
+
+  virtual void drawEllipse(int16_t x0, int16_t y0, int16_t a,int16_t b,uint16_t color) {
+
   virtual void endWrite(void);
 
   // CONTROL API
