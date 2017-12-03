@@ -1,4 +1,4 @@
-/*
+﻿/*
 This is the core graphics library for all our displays, providing a common
 set of graphics primitives (points, lines, circles, etc.).  It needs to be
 paired with a hardware-specific library for each display device we carry
@@ -72,6 +72,8 @@ POSSIBILITY OF SUCH DAMAGE.
 #define _swap_int16_t(a, b) { int16_t t = a; a = b; b = t; }
 #endif
 
+int m_xw[5];    //5个X外顶点坐标
+int m_yw[5];    //5个Y外顶点坐标
 Adafruit_GFX::Adafruit_GFX(int16_t w, int16_t h):
 WIDTH(w), HEIGHT(h)
 {
@@ -328,6 +330,79 @@ void Adafruit_GFX::fillCircleHelper(int16_t x0, int16_t y0, int16_t r,
         }
     }
 }
+
+void Adafruit_GFX::EllipsePlot(int16_t x0,int16_t y0,int16_t x,int16_t y
+				,uint16_t color){
+		writePixel(x0+x , y0+y, color);
+    writePixel(x0+x , y0-y, color);
+    writePixel(x0-x , y0+y, color);
+    writePixel(x0-x,  y0-y, color);	
+}
+
+void Adafruit_GFX::drawEllipse(int16_t x0,int16_t y0,int16_t a,int16_t b,uint16_t color){
+	int16_t sqa = a * a;
+    int16_t sqb = b * b;
+
+    int16_t x = 0;
+    int16_t y = b;
+	int16_t d = 2 * sqb - 2 * b * sqa + sqa;
+	startWrite();
+    EllipsePlot(x0, y0, x, y,color);
+    int P_x = int16_t((double)sqa / sqrt((double)(sqa + sqb)));
+    while (x <= P_x)
+    {
+        if (d < 0)
+        {
+            d += 2 * sqb * (2 * x + 3);
+        }
+        else
+        {
+            d += 2 * sqb * (2 * x + 3) - 4 * sqa * (y - 1);
+            y--;
+        }
+        x++;
+        EllipsePlot(x0, y0, x, y,color);
+    }
+
+	d = sqb * (x * x + x) + sqa * (y * y - y) - sqa * sqb;
+    while (y >= 0)
+    {
+        EllipsePlot(x0, y0, x, y,color);
+        y--;
+        if (d < 0)
+        {
+            x++;
+            d = d - 2 * sqa * y - sqa + 2 * sqb * x + 2 * sqb;
+        }
+         else
+		 {
+			 d = d - 2 * sqa * y - sqa;
+		 }
+	}
+	endWrite();
+}
+
+void Adafruit_GFX::drawpentagram(int x,int y,int r,int color)
+{
+	getCoord(x,y,r);
+	startWrite();
+	drawLine(m_xw[0],m_yw[0],m_xw[2],m_yw[2],color);
+	drawLine(m_xw[0],m_yw[0],m_xw[3],m_yw[3],color);
+	drawLine(m_xw[1],m_yw[1],m_xw[3],m_yw[3],color);
+	drawLine(m_xw[1],m_yw[1],m_xw[4],m_yw[4],color);
+	drawLine(m_xw[2],m_yw[2],m_xw[4],m_yw[4],color);
+    endWrite();
+}
+
+void Adafruit_GFX::getCoord(int x,int y,int r)
+ {
+        int c = 360 / 5; //角度
+        for (int i = 0; i < 5; i++) 
+        {
+            m_xw[i] = (int) (cos(i * c * PI / 30 - PI / 2) * (r) + r + x);
+            m_yw[i] = (int) (sin(i * c * PI / 30 - PI / 2) * (r) + r + y);
+        }
+ }
 
 // Draw a rectangle
 void Adafruit_GFX::drawRect(int16_t x, int16_t y, int16_t w, int16_t h,

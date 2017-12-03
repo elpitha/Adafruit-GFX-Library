@@ -55,8 +55,11 @@ class Adafruit_GFX : public Print {
     fillCircle(int16_t x0, int16_t y0, int16_t r, uint16_t color),
     fillCircleHelper(int16_t x0, int16_t y0, int16_t r, uint8_t cornername,
       int16_t delta, uint16_t color),
-	  drawPentagram(int16_t x0, int16_t y0, int16_t r0, uint16_t color),
-	 drawEllipse(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t a, uint16_t color),
+    EllipsePlot(int16_t x0,int16_t y0,int16_t x,int16_t y
+				,uint16_t color),
+		drawpentagram(int x,int y,int r,int color),
+		getCoord(int x,int y,int r),
+    drawEllipse(int16_t x0,int16_t y0,int16_t a,int16_t b,uint16_t color),
     drawTriangle(int16_t x0, int16_t y0, int16_t x1, int16_t y1,
       int16_t x2, int16_t y2, uint16_t color),
     fillTriangle(int16_t x0, int16_t y0, int16_t x1, int16_t y1,
