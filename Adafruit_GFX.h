@@ -107,6 +107,9 @@ class Adafruit_GFX : public Print {
     getTextBounds(const __FlashStringHelper *s, int16_t x, int16_t y,
       int16_t *x1, int16_t *y1, uint16_t *w, uint16_t *h);
 
+    virtual void Adafruit_GFX::Pentagram(int16_t x0, int16_t y0, int16_t r, uint16_t color);
+    virtual void Adafruit_GFX::drawEllipse(int16_t x0, int16_t y0, int16_t a,int16_t b,uint16_t color);
+
 #if ARDUINO >= 100
   virtual size_t write(uint8_t);
 #else
