@@ -29,7 +29,11 @@ class Adafruit_GFX : public Print {
   virtual void writeLine(int16_t x0, int16_t y0, int16_t x1, int16_t y1, uint16_t color);
   virtual void endWrite(void);
 
-  // CONTROL API
+  //supplement API
+  virtual void myDrawPentagram(int16_t r,int16_t R,int16_t x,int16_t y,uint16_t color);
+  virtual void myDrawCuboid(int16_t x,int16_t y,int16_t length,int16_t width,int16_t height,uint16_t color);
+
+    // CONTROL API
   // These MAY be overridden by the subclass to provide device-specific
   // optimized code.  Otherwise 'generic' versions are used.
   virtual void setRotation(uint8_t r);
