@@ -1389,4 +1389,36 @@ void GFXcanvas16::fillScreen(uint16_t color) {
     }
 }
 
+//supplement
+void Adafruit_GFX::myDrawPentagram(int16_t r, int16_t R, int16_t x, int16_t y, uint16_t color) {
+    int16_t px[10];
+    int16_t py[10];
+    for(int i=0;i<5;i++){
+        px[i<<1]=cos(PI*(18+i*72)/180)*R+x;
+        py[i<<1]=-sin(PI*(18+i*72)/180)*R+y;
+        px[i<<1|1]=cos(PI*(54+i*72)/180)*r+x;
+        py[i<<1|1]=-sin(PI*(54+i*72)/180)*r+y;
+    }
+    for(int i=0;i<9;i++) drawLine(px[i],py[i],px[i+1],py[i+1],color);
+    drawLine(px[9],py[9],px[0],py[0],color);
+}
+
+void Adafruit_GFX::myDrawCuboid(int16_t x, int16_t y, int16_t length, int16_t width, int16_t height, uint16_t color) {
+    int16_t x1=x; int16_t y1=y;
+    int16_t x2=x; int16_t y2=y-height;
+    int16_t x3=x-length; int16_t y3=y;
+    int16_t x4=x-length; int16_t y4=y-height;
+    int16_t x5=x+0.5*width; int16_t y5=y-0.4*width;
+    int16_t x6=x+0.5*width; int16_t y6=y-0.4*width-height;
+    int16_t x7=x+0.5*width-length; int16_t y7=y-0.4*width-height;
+    drawLine(x1,y1,x3,y3,color);
+    drawLine(x1,y1,x2,y2,color);
+    drawLine(x3,y3,x4,y4,color);
+    drawLine(x2,y2,x4,y4,color);
+    drawLine(x1,y1,x5,y5,color);
+    drawLine(x5,y5,x6,y6,color);
+    drawLine(x2,y2,x6,y6,color);
+    drawLine(x6,y6,x7,y7,color);
+    drawLine(x4,y4,x7,y7,color);
+}
 
