@@ -298,6 +298,37 @@ void Adafruit_GFX::fillCircle(int16_t x0, int16_t y0, int16_t r,
     endWrite();
 }
 
+#define cos18 0.95106
+#define sin18 0.30902
+#define cos36 0.80902
+#define sin36 0.58779
+
+void Adafruit_GFX::drawPentagram(int16_t x, int16_t y, int16_t radius, int16_t color)
+{
+  int16_t p1_x = x - radius * cos18;
+  int16_t p1_y = y - radius * sin18;
+
+  int16_t p2_x = x;
+  int16_t p2_y = y - radius;
+
+  int16_t p3_x = x + radius * cos18;
+  int16_t p3_y = y - radius * sin18;
+
+  int16_t p4_x = x + radius * sin36;
+  int16_t p4_y = y + radius * cos36;
+
+  int16_t p5_x = x - radius * sin36;
+  int16_t p5_y = y + radius * cos36;
+  
+  startWrite();
+  writeLine(p1_x,p1_y,p3_x,p3_y,color);
+  writeLine(p1_x,p1_y,p4_x,p4_y,color);
+  writeLine(p2_x,p2_y,p4_x,p4_y,color);
+  writeLine(p2_x,p2_y,p5_x,p5_y,color);
+  writeLine(p3_x,p3_y,p5_x,p5_y,color);
+  endWrite();
+}
+
 // Used to do circles and roundrects
 void Adafruit_GFX::fillCircleHelper(int16_t x0, int16_t y0, int16_t r,
         uint8_t cornername, int16_t delta, uint16_t color) {
@@ -1388,5 +1419,54 @@ void GFXcanvas16::fillScreen(uint16_t color) {
         }
     }
 }
+
+void Adafruit_GFX::drawEllipse2(int16_t x0, int16_t y0, int16_t a, 
+        int16_t b, uint16_t color) {
+    int16_t sq_a = a * a;
+    int16_t sq_b = b * b;
+    int16_t x = 0;
+    int16_t y = b;
+    int16_t d = 2 * sq_b - 2 * b * sq_a + sq_a;
+
+    startWrite();
+    writePixel(x0, y0 + b, color);
+    writePixel(x0, y0 - b, color);
+
+
+    int P_x = (double)sq_a/sqrt((double)(sq_a+sq_b)) + 0.5;
+
+    while(x <= P_x){
+
+        if(d < 0)
+            d += 2 * sq_b * (2 * x + 3);
+        else
+            d += 2 * sq_b * (2 * x + 3) - 4 * sq_a * (y - 1);
+            y--;
+
+        x++;
+        writePixel(x0 + x, y0 + y, color);
+        writePixel(x0 - x, y0 + y, color);
+        writePixel(x0 + x, y0 - y, color);
+        writePixel(x0 - x, y0 - y, color);
+    }
+
+    d = sq_b * (x * x + x) + sq_a * (y * y - y) - sq_a * sq_b;
+    while(y >= 0){
+        writePixel(x0 + x, y0 + y, color);
+        writePixel(x0 - x, y0 + y, color);
+        writePixel(x0 + x, y0 - y, color);
+        writePixel(x0 - x, y0 - y, color);
+        y--;
+        if(d < 0){
+            x++;
+            d = d - 2 * sq_a * y - sq_a + 2 * sq_b * x + 2 * sq_b;
+         }
+        else
+            d = d - 2 * sq_a * y - sq_a;
+    }
+
+    endWrite();
+}
+
 
 

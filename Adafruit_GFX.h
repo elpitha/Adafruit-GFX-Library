@@ -47,6 +47,9 @@ class Adafruit_GFX : public Print {
     // Optional and probably not necessary to change
     drawLine(int16_t x0, int16_t y0, int16_t x1, int16_t y1, uint16_t color),
     drawRect(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t color);
+	
+	virtual void drawEllipse2(int16_t x0, int16_t y0, int16_t a, int16_t b, uint16_t color);
+	
   // These exist only with Adafruit_GFX (no subclass overrides)
   void
     drawCircle(int16_t x0, int16_t y0, int16_t r, uint16_t color),
@@ -106,6 +109,14 @@ class Adafruit_GFX : public Print {
       int16_t *x1, int16_t *y1, uint16_t *w, uint16_t *h),
     getTextBounds(const __FlashStringHelper *s, int16_t x, int16_t y,
       int16_t *x1, int16_t *y1, uint16_t *w, uint16_t *h);
+	  
+	/*
+	* 画五角星
+	* x,y: 圆心坐标
+	* radius: 圆半径
+	* color: 颜色
+	*/
+	void drawPentagram(int16_t x, int16_t y, int16_t radius, int16_t color);
 
 #if ARDUINO >= 100
   virtual size_t write(uint8_t);
