@@ -5,6 +5,7 @@
  #include "Arduino.h"
  #include "Print.h"
 #else
+
  #include "WProgram.h"
 #endif
 #include "gfxfont.h"
@@ -55,12 +56,27 @@ class Adafruit_GFX : public Print {
     fillCircle(int16_t x0, int16_t y0, int16_t r, uint16_t color),
     fillCircleHelper(int16_t x0, int16_t y0, int16_t r, uint8_t cornername,
       int16_t delta, uint16_t color),
+
 	  drawPentagram(int16_t x0, int16_t y0, int16_t r0, uint16_t color),
 	 drawEllipse(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t a, uint16_t color),
+    
+
+    drawEllipse1(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t a, uint16_t color),
+
     drawTriangle(int16_t x0, int16_t y0, int16_t x1, int16_t y1,
       int16_t x2, int16_t y2, uint16_t color),
     fillTriangle(int16_t x0, int16_t y0, int16_t x1, int16_t y1,
       int16_t x2, int16_t y2, uint16_t color),
+
+    drawFiveStar(int16_t x0, int16_t y0, int16_t x1, int16_t y1,
+      int16_t x2, int16_t y2,int16_t x3, int16_t y3,int16_t x4, int16_t y4,
+      int16_t x5, int16_t y5,int16_t x6, int16_t y6,int16_t x7, int16_t y7,
+      int16_t x8, int16_t y8,int16_t x9, int16_t y9, uint16_t color),
+    fillFiveStar(int16_t x0, int16_t y0, int16_t x1, int16_t y1,
+      int16_t x2, int16_t y2, int16_t x3, int16_t y3,int16_t x4, int16_t y4,
+      int16_t x5, int16_t y5,int16_t x6, int16_t y6,int16_t x7, int16_t y7,
+      int16_t x8, int16_t y8,int16_t x9, int16_t y9, uint16_t color),
+
     drawRoundRect(int16_t x0, int16_t y0, int16_t w, int16_t h,
       int16_t radius, uint16_t color),
     fillRoundRect(int16_t x0, int16_t y0, int16_t w, int16_t h,

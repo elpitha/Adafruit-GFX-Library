@@ -411,6 +411,25 @@ void Adafruit_GFX::drawEllipse(int16_t x1, int16_t y1, int16_t x2, int16_t y2, i
 }
 
 
+// Draw a ellipse outline 1
+void Adafruit_GFX::drawEllipse1(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t a, uint16_t color) {
+    int16_t max_x = ((x1 > x2 ? x1 : x2) + a > 128 ? (x1 > x2 ? x1 : x2) + a : 128);
+    int16_t max_y = ((y1 > y2 ? y1 : y2) + a > 64 ? (y1 > y2 ? y1 : y2) + a : 64);
+    for (int16_t x = ((x1 > x2 ? x2 : x1) - a > 0 ? (x1 > x2 ? x2 : x1) - a : 0 ); x <= max_x; x++) {
+        for (int16_t y = ((y1 > y2 ? y2 : y1) - a > 0 ? (y1 > y2 ? y2 : y1) - a : 0); y <= max_y; y++) {
+            int32_t distance = sqrt((x - x1) * (x - x1) + (y - y1) * (y - y1)) + sqrt((x - x2) * (x - x2) + (y - y2) * (y - y2));
+            if (distance-a == a) {
+                writePixel(x, y, color);
+            }
+        }
+    }
+    writePixel(x1, y1, color);
+    writePixel(x2, y2, color);
+    endWrite();
+}
+
+
+
 // Draw a triangle
 void Adafruit_GFX::drawTriangle(int16_t x0, int16_t y0,
         int16_t x1, int16_t y1, int16_t x2, int16_t y2, uint16_t color) {
@@ -499,6 +518,49 @@ void Adafruit_GFX::fillTriangle(int16_t x0, int16_t y0,
     }
     endWrite();
 }
+
+
+//Draw a FiveStar
+void Adafruit_GFX::drawFiveStar(int16_t x0, int16_t y0, int16_t x1, int16_t y1,
+      int16_t x2, int16_t y2,int16_t x3, int16_t y3,int16_t x4, int16_t y4,
+      int16_t x5, int16_t y5,int16_t x6, int16_t y6,int16_t x7, int16_t y7,
+      int16_t x8, int16_t y8,int16_t x9, int16_t y9, uint16_t color)
+    {
+    drawLine(x0, y0, x5, y5, color);
+    drawLine(x5, y5, x1, y1, color);
+    drawLine(x1, y1, x6, y6, color);
+    drawLine(x6, y6, x2, y2, color);
+    drawLine(x2, y2, x7, y7, color);
+    drawLine(x7, y7, x3, y3, color);
+    drawLine(x3, y3, x8, y8, color);
+    drawLine(x8, y8, x4, y4, color);
+    drawLine(x4, y4, x9, y9, color);
+    drawLine(x9, y9, x0, y0, color);
+    }
+
+
+
+
+//Fill a FiveStar    
+/*void Adafruit_GFX::fillFiveStar(int16_t x0, int16_t y0, int16_t x1, int16_t y1,
+      int16_t x2, int16_t y2, int16_t x3, int16_t y3,int16_t x4, int16_t y4,
+      int16_t x5, int16_t y5,int16_t x6, int16_t y6,int16_t x7, int16_t y7,
+      int16_t x8, int16_t y8,int16_t x9, int16_t y9, uint16_t color)
+    {
+
+    }*/
+
+
+
+
+
+
+
+
+
+
+
+
 
 // BITMAP / XBITMAP / GRAYSCALE / RGB BITMAP FUNCTIONS ---------------------
 
