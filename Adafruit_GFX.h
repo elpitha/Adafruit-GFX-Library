@@ -49,6 +49,8 @@ class Adafruit_GFX : public Print {
     drawRect(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t color);
   // These exist only with Adafruit_GFX (no subclass overrides)
   void
+    drawEllipse(int16_t x0, int16_t y0, int16_t a, 
+        int16_t b, uint16_t color),
     drawCircle(int16_t x0, int16_t y0, int16_t r, uint16_t color),
     drawCircleHelper(int16_t x0, int16_t y0, int16_t r, uint8_t cornername,
       uint16_t color),
@@ -82,6 +84,8 @@ class Adafruit_GFX : public Print {
     drawGrayscaleBitmap(int16_t x, int16_t y,
       const uint8_t bitmap[], const uint8_t mask[],
       int16_t w, int16_t h),
+    drawMyPentagram(int16_t ox, int16_t oy,
+    int16_t r, uint16_t color),
     drawGrayscaleBitmap(int16_t x, int16_t y,
       uint8_t *bitmap, uint8_t *mask, int16_t w, int16_t h),
     drawRGBBitmap(int16_t x, int16_t y, const uint16_t bitmap[],
