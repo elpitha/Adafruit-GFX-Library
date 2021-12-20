@@ -410,6 +410,62 @@ void Adafruit_GFX::drawEllipse(int16_t x1, int16_t y1, int16_t x2, int16_t y2, i
     endWrite();
 }
 
+// Draw a hexagon
+void Adafruit_GFX::drawHexagon(int16_t x0, int16_t y0,
+    int16_t r0, uint16_t color) {
+    int xa, ya;
+    int xb, yb;
+    int xc, yc;
+    int xd, yd;
+    int xe, ye;
+    int xf, yf;
+    xa = x0;
+    ya = y0 - r0;
+    xb = x0 - r0 * sin(PI / 180 * 60);
+    yb = y0 - r0 * cos(PI / 180 * 60);
+    xc = x0 - r0 * sin(PI / 180 * 60);
+    yc = y0 + r0 * cos(PI / 180 * 60);
+    xd = x0;
+    yd = y0 + r0;
+    xe = x0 + r0 * sin(PI / 180 * 60);
+    ye = y0 + r0 * cos(PI / 180 * 60);
+    xf = x0 + r0 * sin(PI / 180 * 60);
+    yf = y0 - r0 * cos(PI / 180 * 60);
+    drawLine(xa, ya, xb, yb, color);
+    drawLine(xb, yb, xc, yc, color);
+    drawLine(xc, yc, xd, yd, color);
+    drawLine(xd, yd, xe, ye, color);
+    drawLine(xe, ye, xf, yf, color);
+    drawLine(xf, yf, xa, ya, color);
+}
+
+//draw a six
+void Adafruit_GFX::drawSix(int16_t x0, int16_t y0, int16_t r, uint16_t color) {
+	int xa, ya;
+	int xb, yb;
+	int xc, yc;
+	int xd, yd;
+	int xe, ye;
+	int xf, yf;
+	xa = x0;
+	ya = y0;
+	xb = x0 + r;
+	yb = y0;
+	xc = x0 + r / 2;
+	yc = y0 + r * (sin(PI / 180 * 60));
+	xd = x0;
+	yd = y0 + r * (tan(PI / 180 * 30));
+	xe = x0 + r / 2;
+	ye = y0 - r * (tan(PI / 180 * 30)) / 2;
+	xf = x0 + r;
+	yf = y0 + r * (tan(PI / 180 * 30));
+	drawLine(xa, ya, xb, yb, color);
+	drawLine(xa, ya, xc, yc, color);
+	drawLine(xb, yb, xc, yc, color);
+	drawLine(xd, yd, xe, ye, color);
+	drawLine(xd, yd, xf, yf, color);
+	drawLine(xe, ye, xf, yf, color);
+}
 
 // Draw a triangle
 void Adafruit_GFX::drawTriangle(int16_t x0, int16_t y0,
