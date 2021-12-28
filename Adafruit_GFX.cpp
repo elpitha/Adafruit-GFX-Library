@@ -216,6 +216,24 @@ void Adafruit_GFX::drawLine(int16_t x0, int16_t y0, int16_t x1, int16_t y1,
         endWrite();
     }
 }
+// Draw a Pentagram
+void AdAdafruit_GFX::drawPentagram(int16_t x0, int16_t y0, int16_t r, uint16_t color){
+    int x[5], y[5];
+    int angle = 90;
+    for(int i=0;i<5;i++){
+        x[i] = x0 + r * sin(PI * angle/180);
+        y[i] = y0 + r * sin(PI * angle/180);
+        angle+=72; //360/5==72
+    }
+    for(int i=0;i<5;i++) 
+    {
+        for(int j=i+2;j<5;j++)//和自己相邻的点不画线
+        {
+            if(i==0&&j==5) continue;
+            drawLine(x[i], y[i], x[j], y[j], color);
+        }
+    }
+}
 
 // Draw a circle outline
 void Adafruit_GFX::drawCircle(int16_t x0, int16_t y0, int16_t r,
@@ -253,7 +271,20 @@ void Adafruit_GFX::drawCircle(int16_t x0, int16_t y0, int16_t r,
     }
     endWrite();
 }
-
+// Draw a Ellipse
+void Adafruit_GFX::drawEllipse(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t a, uint16_t color) {
+    int16_t max_x = ((x1 > x2 ? x1 : x2) + a > 128 ? (x1 > x2 ? x1 : x2) + a : 128);
+    int16_t max_y = ((y1 > y2 ? y1 : y2) + a > 64 ? (y1 > y2 ? y1 : y2) + a : 64);
+    for (int16_t x = ((x1 > x2 ? x2 : x1) - a > 0 ? (x1 > x2 ? x2 : x1) - a : 0 ); x <= max_x; x++) {
+        for (int16_t y = ((y1 > y2 ? y2 : y1) - a > 0 ? (y1 > y2 ? y2 : y1) - a : 0); y <= max_y; y++) {
+            int32_t distance = sqrt((x - x1) * (x - x1) + (y - y1) * (y - y1)) + sqrt((x - x2) * (x - x2) + (y - y2) * (y - y2));
+            if (distance-a == a) {
+                writePixel(x, y, color);
+            }
+        }
+    }
+    endWrite();
+}
 void Adafruit_GFX::drawCircleHelper( int16_t x0, int16_t y0,
         int16_t r, uint8_t cornername, uint16_t color) {
     int16_t f     = 1 - r;
