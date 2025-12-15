@@ -1401,5 +1401,51 @@ void GFXcanvas16::fillScreen(uint16_t color) {
         }
     }
 }
+// ========== 五角星 ==========
+void Adafruit_GFX::drawPentagram(int16_t x0, int16_t y0, int16_t r, uint16_t color) {
+  int16_t px[5], py[5];
+  for (uint8_t i = 0; i < 5; i++) {
+    float ang = (i * 72 - 90) * PI / 180.0f;   // 顶点朝上
+    px[i] = x0 + r * cos(ang);
+    py[i] = y0 + r * sin(ang);
+  }
+  startWrite();
+  for (uint8_t i = 0; i < 5; i++)
+    writeLine(px[i], py[i], px[(i + 2) % 5], py[(i + 2) % 5], color);
+  endWrite();
+}
 
+// ========== 椭圆 ==========
+void Adafruit_GFX::drawEllipse(int16_t x0, int16_t y0, int16_t a, int16_t b, uint16_t color) {
+  int16_t x = 0, y = b;
+  int16_t a2 = a * a, b2 = b * b;
+  int32_t d = b2 + a2 * (0.25f - b);
+  startWrite();
+  while (b2 * x <= a2 * y) {
+    writePixel(x0 + x, y0 + y, color);
+    writePixel(x0 - x, y0 + y, color);
+    writePixel(x0 + x, y0 - y, color);
+    writePixel(x0 - x, y0 - y, color);
+    if (d < 0) {
+      d += b2 * ((x << 1) + 3);  x++;
+    } else {
+      d += b2 * ((x << 1) + 3) + a2 * ((y << 1) - 2);
+      x++; y--;
+    }
+  }
+  d = b2 * (x + 0.5f) * (x + 0.5f) + a2 * (y - 1) * (y - 1) - a2 * b2;
+  while (y >= 0) {
+    writePixel(x0 + x, y0 + y, color);
+    writePixel(x0 - x, y0 + y, color);
+    writePixel(x0 + x, y0 - y, color);
+    writePixel(x0 - x, y0 - y, color);
+    if (d > 0) {
+      d += a2 * ((y << 1) - 3);  y--;
+    } else {
+      d += b2 * ((x << 1) + 2) + a2 * ((y << 1) - 3);
+      x++; y--;
+    }
+  }
+  endWrite();
+}
 
