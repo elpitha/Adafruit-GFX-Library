@@ -126,6 +126,33 @@ void Adafruit_GFX::writeLine(int16_t x0, int16_t y0, int16_t x1, int16_t y1,
         }
     }
 }
+//五角星函数
+void Adafruit_GFX::drawPentagram(int16_t cx, int16_t cy, int16_t R, uint16_t color) {
+  if (R <= 0) return;
+
+  int16_t x[5], y[5];
+
+  for (int i = 0; i < 5; i++) {
+    float ang = (-90.0f + i * 72.0f) * 3.1415926f / 180.0f;
+    x[i] = cx + (int16_t)roundf(R * cosf(ang));
+    y[i] = cy + (int16_t)roundf(R * sinf(ang));
+  }
+   for (int i = 0; i < 5; i++) {
+    Serial.print(i);
+    Serial.print(": ");
+    Serial.print(x[i]);
+    Serial.print(",");
+    Serial.println(y[i]);
+  }
+
+  // connect 0-2-4-1-3-0
+  drawLine(x[0], y[0], x[2], y[2], color);
+  drawLine(x[2], y[2], x[4], y[4], color);
+  drawLine(x[4], y[4], x[1], y[1], color);
+  drawLine(x[1], y[1], x[3], y[3], color);
+  drawLine(x[3], y[3], x[0], y[0], color);
+
+}
 
 void Adafruit_GFX::startWrite(){
     // Overwrite in subclasses if desired!
@@ -370,44 +397,68 @@ void Adafruit_GFX::fillRoundRect(int16_t x, int16_t y, int16_t w,
     endWrite();
 }
 
-// Draw a Pentagram
-void Adafruit_GFX::drawPentagram(int16_t x0, int16_t y0,
-        int16_t r0, uint16_t color) {
-	int xa, ya;
-    int xb, yb;
-    int xc, yc;
-    int xd, yd;
-    int xe, ye;
-    xa = x0;
-    ya = y0 - r0;
-    xb = x0 - r0 * sin(PI / 180 * 72);
-    yb = y0 + r0 * -(cos(PI / 180 * 72));
-    xc = x0 - r0 * -(sin(PI / 180 * 36));
-    yc = y0 - r0 * -(cos(PI / 180 * 36));
-    xd = x0 + r0 * -(sin(PI / 180 * 36));
-    yd = y0 - r0 * -(cos(PI / 180 * 36));
-    xe = x0 + r0 * sin(PI / 180 * 72);
-    ye = y0 + r0 * -(cos(PI / 180 * 72));
-    drawLine(xa, ya, xc, yc, color);
-    drawLine(xa, ya, xd, yd, color);
-    drawLine(xb, yb, xc, yc, color);
-	drawLine(xb, yb, xe, ye, color);
-	drawLine(xd, yd, xe, ye, color);
-}
-
 // Draw a ellipse outline
-void Adafruit_GFX::drawEllipse(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t a, uint16_t color) {
-    int16_t max_x = ((x1 > x2 ? x1 : x2) + a > 128 ? (x1 > x2 ? x1 : x2) + a : 128);
-    int16_t max_y = ((y1 > y2 ? y1 : y2) + a > 64 ? (y1 > y2 ? y1 : y2) + a : 64);
-    for (int16_t x = ((x1 > x2 ? x2 : x1) - a > 0 ? (x1 > x2 ? x2 : x1) - a : 0 ); x <= max_x; x++) {
-        for (int16_t y = ((y1 > y2 ? y2 : y1) - a > 0 ? (y1 > y2 ? y2 : y1) - a : 0); y <= max_y; y++) {
-            int32_t distance = sqrt((x - x1) * (x - x1) + (y - y1) * (y - y1)) + sqrt((x - x2) * (x - x2) + (y - y2) * (y - y2));
-            if (distance-a == a) {
-                writePixel(x, y, color);
-            }
-        }
+void Adafruit_GFX::drawEllipse(int16_t x1, int16_t y1,
+                               int16_t x2, int16_t y2,
+                               int16_t a,
+                               uint16_t color) {
+  int16_t x0 = x1;
+  int16_t y0 = y1;
+  int16_t b = abs(y2 - y1);
+  if (a <= 0 || b <= 0) return;
+
+  int32_t x = 0;
+  int32_t y = b;
+
+  int32_t a2 = (int32_t)a * a;
+  int32_t b2 = (int32_t)b * b;
+
+  int32_t fx = 0;
+  int32_t fy = 2 * a2 * y;
+
+  // Region 1
+  int32_t p = b2 - a2 * b + a2 / 4;
+
+  while (fx < fy) {
+    drawPixel(x0 + x, y0 + y, color);
+    drawPixel(x0 - x, y0 + y, color);
+    drawPixel(x0 + x, y0 - y, color);
+    drawPixel(x0 - x, y0 - y, color);
+
+    x++;
+    fx += 2 * b2;
+
+    if (p < 0) {
+      p += b2 + fx;
+    } else {
+      y--;
+      fy -= 2 * a2;
+      p += b2 + fx - fy;
     }
-    endWrite();
+  }
+
+  // Region 2
+  p = b2 * (x + 0.5) * (x + 0.5) +
+      a2 * (y - 1) * (y - 1) -
+      a2 * b2;
+
+  while (y >= 0) {
+    drawPixel(x0 + x, y0 + y, color);
+    drawPixel(x0 - x, y0 + y, color);
+    drawPixel(x0 + x, y0 - y, color);
+    drawPixel(x0 - x, y0 - y, color);
+
+    y--;
+    fy -= 2 * a2;
+
+    if (p >= 0) {
+      p += a2 - fy;
+    } else {
+      x++;
+      fx += 2 * b2;
+      p += a2 - fy + fx;
+    }
+  }
 }
 
 
