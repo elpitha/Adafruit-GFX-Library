@@ -1389,4 +1389,66 @@ void GFXcanvas16::fillScreen(uint16_t color) {
     }
 }
 
+// 绘制樱花形状
+void Adafruit_GFX::drawSakura(int16_t x0, int16_t y0, int16_t r, uint16_t color) {
+    startWrite();
+    
+    // 绘制5个花瓣（樱花典型的5瓣）
+    for (int i = 0; i < 5; i++) {
+        float angle = PI * 2 * i / 5 - PI / 2;
+        
+        // 花瓣顶点
+        int16_t x1 = x0 + r * cos(angle);
+        int16_t y1 = y0 + r * sin(angle);
+        
+        // 花瓣左侧点
+        float leftAngle = angle - PI / 8;
+        int16_t x2 = x0 + r * 0.4 * cos(leftAngle);
+        int16_t y2 = y0 + r * 0.4 * sin(leftAngle);
+        
+        // 花瓣右侧点
+        float rightAngle = angle + PI / 8;
+        int16_t x3 = x0 + r * 0.4 * cos(rightAngle);
+        int16_t y3 = y0 + r * 0.4 * sin(rightAngle);
+        
+        // 绘制花瓣三角形
+        fillTriangle(x1, y1, x2, y2, x3, y3, color);
+        
+        // 花瓣中心弧线（用小圆模拟）
+        int16_t arcX = x0 + r * 0.6 * cos(angle);
+        int16_t arcY = y0 + r * 0.6 * sin(angle);
+        fillCircle(arcX, arcY, r / 6, color);
+    }
+    
+    // 花心
+    fillCircle(x0, y0, r / 4, color);
+    
+    endWrite();
+}
 
+
+// 绘制简单的菊花
+void Adafruit_GFX::drawChrysanthemum(int16_t x0, int16_t y0, int16_t r, uint16_t color) {
+    startWrite();
+    
+    // 绘制16个细长花瓣
+    int numPetals = 16;
+    for (int i = 0; i < numPetals; i++) {
+        float angle = PI * 2 * i / numPetals;
+        
+        int16_t x1 = x0 + r * 0.3 * cos(angle);
+        int16_t y1 = y0 + r * 0.3 * sin(angle);
+        int16_t x2 = x0 + r * cos(angle);
+        int16_t y2 = y0 + r * sin(angle);
+        
+        // 绘制花瓣线条（加粗）
+        drawLine(x1, y1, x2, y2, color);
+        drawLine(x1+1, y1, x2+1, y2, color);
+        drawLine(x1, y1+1, x2, y2+1, color);
+    }
+    
+    // 花心
+    fillCircle(x0, y0, r / 3, color);
+    
+    endWrite();
+}
