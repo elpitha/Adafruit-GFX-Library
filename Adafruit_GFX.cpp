@@ -371,28 +371,76 @@ void Adafruit_GFX::fillRoundRect(int16_t x, int16_t y, int16_t w,
 }
 
 // Draw a Pentagram
+// Draw a Pentagram outline
 void Adafruit_GFX::drawPentagram(int16_t x0, int16_t y0,
-        int16_t r0, uint16_t color) {
-	int xa, ya;
-    int xb, yb;
-    int xc, yc;
-    int xd, yd;
-    int xe, ye;
-    xa = x0;
-    ya = y0 - r0;
-    xb = x0 - r0 * sin(PI / 180 * 72);
-    yb = y0 + r0 * -(cos(PI / 180 * 72));
-    xc = x0 - r0 * -(sin(PI / 180 * 36));
-    yc = y0 - r0 * -(cos(PI / 180 * 36));
-    xd = x0 + r0 * -(sin(PI / 180 * 36));
-    yd = y0 - r0 * -(cos(PI / 180 * 36));
-    xe = x0 + r0 * sin(PI / 180 * 72);
-    ye = y0 + r0 * -(cos(PI / 180 * 72));
-    drawLine(xa, ya, xc, yc, color);
-    drawLine(xa, ya, xd, yd, color);
-    drawLine(xb, yb, xc, yc, color);
-	drawLine(xb, yb, xe, ye, color);
-	drawLine(xd, yd, xe, ye, color);
+        int16_t radius, uint16_t color, float rotation) {
+    const float goldenRatio = 0.381966; // (3 - sqrt(5)) / 2
+    
+    int16_t innerRadius = radius * goldenRatio;
+    int16_t points[10][2];
+    
+    // Calculate all vertices
+    for (int i = 0; i < 5; i++) {
+        float outerAngle = rotation + i * 2 * PI / 5 - PI / 2;
+        float innerAngle = outerAngle + PI / 5;
+        
+        // Outer point
+        points[i * 2][0] = x0 + radius * cos(outerAngle);
+        points[i * 2][1] = y0 + radius * sin(outerAngle);
+        
+        // Inner point
+        points[i * 2 + 1][0] = x0 + innerRadius * cos(innerAngle);
+        points[i * 2 + 1][1] = y0 + innerRadius * sin(innerAngle);
+    }
+    
+    // Draw lines to connect vertices
+    for (int i = 0; i < 5; i++) {
+        // From outer point to inner point
+        drawLine(points[i * 2][0], points[i * 2][1],
+                 points[(i * 2 + 1) % 10][0], points[(i * 2 + 1) % 10][1], color);
+        
+        // From inner point to next outer point
+        drawLine(points[i * 2 + 1][0], points[i * 2 + 1][1],
+                 points[(i * 2 + 2) % 10][0], points[(i * 2 + 2) % 10][1], color);
+    }
+}
+// Draw a filled Pentagram
+void Adafruit_GFX::fillPentagram(int16_t x0, int16_t y0,
+        int16_t radius, uint16_t color, float rotation) {
+    const float goldenRatio = 0.381966;
+    
+    int16_t innerRadius = radius * goldenRatio;
+    int16_t points[10][2];
+    
+    // Calculate all vertices
+    for (int i = 0; i < 5; i++) {
+        float outerAngle = rotation + i * 2 * PI / 5 - PI / 2;
+        float innerAngle = outerAngle + PI / 5;
+        
+        // Outer point
+        points[i * 2][0] = x0 + radius * cos(outerAngle);
+        points[i * 2][1] = y0 + radius * sin(outerAngle);
+        
+        // Inner point
+        points[i * 2 + 1][0] = x0 + innerRadius * cos(innerAngle);
+        points[i * 2 + 1][1] = y0 + innerRadius * sin(innerAngle);
+    }
+    
+    // Fill using triangles
+    int16_t centerX = x0;
+    int16_t centerY = y0;
+    
+    for (int i = 0; i < 5; i++) {
+        // Triangle from center to outer point to inner point
+        fillTriangle(centerX, centerY,
+                     points[i * 2][0], points[i * 2][1],
+                     points[(i * 2 + 1) % 10][0], points[(i * 2 + 1) % 10][1], color);
+        
+        // Triangle from center to inner point to next outer point
+        fillTriangle(centerX, centerY,
+                     points[i * 2 + 1][0], points[i * 2 + 1][1],
+                     points[(i * 2 + 2) % 10][0], points[(i * 2 + 2) % 10][1], color);
+    }
 }
 
 // Draw a ellipse outline
