@@ -126,6 +126,19 @@ void Adafruit_GFX::writeLine(int16_t x0, int16_t y0, int16_t x1, int16_t y1,
         }
     }
 }
+static const uint8_t PROGMEM doge_64_bmp[128] = {
+	0xfb, 0xff, 0xff, 0x0f, 0xe0, 0xff, 0xfe, 0x07, 0xe2, 0x30, 0x00, 0x87, 0xe7, 0x83, 0xf9, 0x87, 
+	0xf7, 0xff, 0xff, 0x83, 0xf7, 0xff, 0xff, 0x83, 0xf1, 0xff, 0xff, 0xc3, 0xf1, 0xff, 0xff, 0xe3, 
+	0xf1, 0xff, 0xff, 0xe3, 0xf3, 0xff, 0xff, 0xf3, 0xf7, 0xff, 0xff, 0xfb, 0xf7, 0xff, 0xff, 0xf9, 
+	0xe0, 0x1f, 0x80, 0xfd, 0xe2, 0x0f, 0x60, 0x7d, 0xe6, 0x0e, 0x60, 0x7d, 0xe2, 0x0e, 0x70, 0x7d, 
+	0xe0, 0x0f, 0x01, 0xfd, 0xe4, 0x3f, 0xff, 0xfd, 0xef, 0xff, 0xff, 0xfd, 0xef, 0xe1, 0xff, 0xfd, 
+	0xf7, 0xc0, 0xff, 0xf9, 0xf7, 0xc1, 0xff, 0xfb, 0xf3, 0xe1, 0xff, 0xf3, 0xfb, 0xf3, 0xdf, 0xf7, 
+	0xfd, 0x80, 0x1f, 0xe7, 0xfc, 0xc0, 0x3f, 0xcf, 0xfe, 0x7f, 0xff, 0x9f, 0xff, 0x9f, 0xde, 0x7f, 
+	0xff, 0xc0, 0x38, 0xff, 0xff, 0xf8, 0x03, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00
+};
+void Adafruit_GFX::drawDoge(int16_t x, int16_t y, uint16_t color) {
+	drawBitmap(x, y, doge_64_bmp, 32, 32, color);
+}
 
 void Adafruit_GFX::startWrite(){
     // Overwrite in subclasses if desired!
@@ -1388,5 +1401,51 @@ void GFXcanvas16::fillScreen(uint16_t color) {
         }
     }
 }
+// ========== 五角星 ==========
+void Adafruit_GFX::drawPentagram(int16_t x0, int16_t y0, int16_t r, uint16_t color) {
+  int16_t px[5], py[5];
+  for (uint8_t i = 0; i < 5; i++) {
+    float ang = (i * 72 - 90) * PI / 180.0f;   // 顶点朝上
+    px[i] = x0 + r * cos(ang);
+    py[i] = y0 + r * sin(ang);
+  }
+  startWrite();
+  for (uint8_t i = 0; i < 5; i++)
+    writeLine(px[i], py[i], px[(i + 2) % 5], py[(i + 2) % 5], color);
+  endWrite();
+}
 
+// ========== 椭圆 ==========
+void Adafruit_GFX::drawEllipse(int16_t x0, int16_t y0, int16_t a, int16_t b, uint16_t color) {
+  int16_t x = 0, y = b;
+  int16_t a2 = a * a, b2 = b * b;
+  int32_t d = b2 + a2 * (0.25f - b);
+  startWrite();
+  while (b2 * x <= a2 * y) {
+    writePixel(x0 + x, y0 + y, color);
+    writePixel(x0 - x, y0 + y, color);
+    writePixel(x0 + x, y0 - y, color);
+    writePixel(x0 - x, y0 - y, color);
+    if (d < 0) {
+      d += b2 * ((x << 1) + 3);  x++;
+    } else {
+      d += b2 * ((x << 1) + 3) + a2 * ((y << 1) - 2);
+      x++; y--;
+    }
+  }
+  d = b2 * (x + 0.5f) * (x + 0.5f) + a2 * (y - 1) * (y - 1) - a2 * b2;
+  while (y >= 0) {
+    writePixel(x0 + x, y0 + y, color);
+    writePixel(x0 - x, y0 + y, color);
+    writePixel(x0 + x, y0 - y, color);
+    writePixel(x0 - x, y0 - y, color);
+    if (d > 0) {
+      d += a2 * ((y << 1) - 3);  y--;
+    } else {
+      d += b2 * ((x << 1) + 2) + a2 * ((y << 1) - 3);
+      x++; y--;
+    }
+  }
+  endWrite();
+}
 
