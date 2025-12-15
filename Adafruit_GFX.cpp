@@ -126,6 +126,33 @@ void Adafruit_GFX::writeLine(int16_t x0, int16_t y0, int16_t x1, int16_t y1,
         }
     }
 }
+//五角星函数
+void Adafruit_GFX::drawPentagram(int16_t cx, int16_t cy, int16_t R, uint16_t color) {
+  if (R <= 0) return;
+
+  int16_t x[5], y[5];
+
+  for (int i = 0; i < 5; i++) {
+    float ang = (-90.0f + i * 72.0f) * 3.1415926f / 180.0f;
+    x[i] = cx + (int16_t)roundf(R * cosf(ang));
+    y[i] = cy + (int16_t)roundf(R * sinf(ang));
+  }
+   for (int i = 0; i < 5; i++) {
+    Serial.print(i);
+    Serial.print(": ");
+    Serial.print(x[i]);
+    Serial.print(",");
+    Serial.println(y[i]);
+  }
+
+  // connect 0-2-4-1-3-0
+  drawLine(x[0], y[0], x[2], y[2], color);
+  drawLine(x[2], y[2], x[4], y[4], color);
+  drawLine(x[4], y[4], x[1], y[1], color);
+  drawLine(x[1], y[1], x[3], y[3], color);
+  drawLine(x[3], y[3], x[0], y[0], color);
+
+}
 
 void Adafruit_GFX::startWrite(){
     // Overwrite in subclasses if desired!
@@ -368,31 +395,6 @@ void Adafruit_GFX::fillRoundRect(int16_t x, int16_t y, int16_t w,
     fillCircleHelper(x+w-r-1, y+r, r, 1, h-2*r-1, color);
     fillCircleHelper(x+r    , y+r, r, 2, h-2*r-1, color);
     endWrite();
-}
-
-// Draw a Pentagram
-void Adafruit_GFX::drawPentagram(int16_t x0, int16_t y0,
-        int16_t r0, uint16_t color) {
-	int xa, ya;
-    int xb, yb;
-    int xc, yc;
-    int xd, yd;
-    int xe, ye;
-    xa = x0;
-    ya = y0 - r0;
-    xb = x0 - r0 * sin(PI / 180 * 72);
-    yb = y0 + r0 * -(cos(PI / 180 * 72));
-    xc = x0 - r0 * -(sin(PI / 180 * 36));
-    yc = y0 - r0 * -(cos(PI / 180 * 36));
-    xd = x0 + r0 * -(sin(PI / 180 * 36));
-    yd = y0 - r0 * -(cos(PI / 180 * 36));
-    xe = x0 + r0 * sin(PI / 180 * 72);
-    ye = y0 + r0 * -(cos(PI / 180 * 72));
-    drawLine(xa, ya, xc, yc, color);
-    drawLine(xa, ya, xd, yd, color);
-    drawLine(xb, yb, xc, yc, color);
-	drawLine(xb, yb, xe, ye, color);
-	drawLine(xd, yd, xe, ye, color);
 }
 
 // Draw a ellipse outline

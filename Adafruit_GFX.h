@@ -5,7 +5,7 @@
  #include "Arduino.h"
  #include "Print.h"
 #else
- #include "WProgram.h"
+#include "WProgram.h"
 #endif
 #include "gfxfont.h"
 
@@ -14,6 +14,8 @@ class Adafruit_GFX : public Print {
  public:
 
   Adafruit_GFX(int16_t w, int16_t h); // Constructor
+  //五角星
+  void drawPentagram(int16_t cx, int16_t cy, int16_t R, uint16_t color);
 
   // This MUST be defined by the subclass:
   virtual void drawPixel(int16_t x, int16_t y, uint16_t color) = 0;
@@ -55,7 +57,6 @@ class Adafruit_GFX : public Print {
     fillCircle(int16_t x0, int16_t y0, int16_t r, uint16_t color),
     fillCircleHelper(int16_t x0, int16_t y0, int16_t r, uint8_t cornername,
       int16_t delta, uint16_t color),
-	  drawPentagram(int16_t x0, int16_t y0, int16_t r0, uint16_t color),
 	 drawEllipse(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t a, uint16_t color),
     drawTriangle(int16_t x0, int16_t y0, int16_t x1, int16_t y1,
       int16_t x2, int16_t y2, uint16_t color),
