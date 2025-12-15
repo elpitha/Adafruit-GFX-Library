@@ -176,6 +176,11 @@ void Adafruit_GFX::drawFastVLine(int16_t x, int16_t y,
     endWrite();
 }
 
+
+
+
+
+
 // (x,y) is leftmost point; if unsure, calling function
 // should sort endpoints or call drawLine() instead
 void Adafruit_GFX::drawFastHLine(int16_t x, int16_t y,
@@ -371,7 +376,7 @@ void Adafruit_GFX::fillRoundRect(int16_t x, int16_t y, int16_t w,
 }
 
 // Draw a Pentagram
-void Adafruit_GFX::drawPentagram(int16_t x0, int16_t y0,
+/*void Adafruit_GFX::drawPentagram(int16_t x0, int16_t y0,
         int16_t r0, uint16_t color) {
 	int xa, ya;
     int xb, yb;
@@ -408,6 +413,28 @@ void Adafruit_GFX::drawEllipse(int16_t x1, int16_t y1, int16_t x2, int16_t y2, i
         }
     }
     endWrite();
+}*/
+
+
+//五角星
+void Adafruit_GFX::drawPentagram(
+    int16_t x0, int16_t y0, int16_t r, uint16_t color
+) {
+    float angle = -90;        // 从正上方开始
+    float step = 144;         // 五角星顶点角度
+
+    int16_t x[5], y[5];
+
+    for (int i = 0; i < 5; i++) {
+        float rad = angle * 3.1415926 / 180.0;
+        x[i] = x0 + r * cos(rad);
+        y[i] = y0 + r * sin(rad);
+        angle += step;
+    }
+
+    for (int i = 0; i < 5; i++) {
+        drawLine(x[i], y[i], x[(i + 1) % 5], y[(i + 1) % 5], color);
+    }
 }
 
 
@@ -848,6 +875,50 @@ void Adafruit_GFX::drawChar(int16_t x, int16_t y, unsigned char c,
 
     } // End classic vs custom font
 }
+
+// Draw a Taiji (Yin-Yang) symbol
+void Adafruit_GFX::drawTaiji(int16_t cx, int16_t cy, int16_t R, uint16_t color) {
+  int16_t r = R / 2;
+
+
+  for (int16_t y = -R; y <= R; y++) {
+    for (int16_t x = -R; x <= R; x++) {
+
+
+      if (x * x + y * y <= R * R) {
+
+        bool black;
+
+        if (y>=0 && x<=0 ) {
+          black = (x * x + (y - r) * (y - r) <= r * r);
+        } 
+        else if(y>=0 && x>0){
+            black = true;
+        }
+        else if(y<0 && x>=0){
+    
+            black = !(x * x + (y + r) * (y + r) <= r * r);
+        }
+        else{
+
+          black = false;
+        }
+        if (black) {
+          drawPixel(cx + x, cy + y, color);
+        }
+      }
+    }
+  }
+
+  // 涓や釜楸肩溂
+  fillCircle(cx, cy - r, r / 4, color);
+  fillCircle(cx, cy + r, r / 4, 0);
+  drawCircle(cx, cy, R, color);
+
+}
+
+
+
 
 #if ARDUINO >= 100
 size_t Adafruit_GFX::write(uint8_t c) {
