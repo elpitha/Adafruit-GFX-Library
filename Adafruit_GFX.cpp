@@ -410,6 +410,64 @@ void Adafruit_GFX::drawEllipse(int16_t x1, int16_t y1, int16_t x2, int16_t y2, i
     endWrite();
 }
 
+// Draw a Heart (优雅轮廓版)
+void Adafruit_GFX::drawHeart(int16_t x0, int16_t y0, int16_t size, uint16_t color) {
+    if (size <= 0) return;
+    
+    startWrite();
+    
+    // 控制爱心形状的参数
+    float widthFactor = 1.0;   // 宽度因子
+    float heightFactor = 1.8;  // 高度因子（大于1表示拉长）
+    
+    // 预计算步长，提高效率
+    float step = 0.05;
+    
+    // 绘制爱心轮廓（参数方程）
+    for (float t = 0; t <= 2 * 3.14159; t += step) {
+        // 拉长的爱心参数方程
+        float x = widthFactor * 16 * pow(sin(t), 3);
+        float y = heightFactor * (13 * cos(t) - 5 * cos(2*t) - 2 * cos(3*t) - cos(4*t));
+        
+        // 缩放和调整位置
+        int16_t px = (int16_t)(x0 + x / 16 * size);
+        int16_t py = (int16_t)(y0 - y / 16 * size / 2);  // 注意：y坐标取负
+        
+        // 确保在屏幕范围内
+        if (px >= 0 && px < _width && py >= 0 && py < _height) {
+            writePixel(px, py, color);
+        }
+    }
+    
+    endWrite();
+}
+
+void Adafruit_GFX::drawSun(int16_t x0, int16_t y0, int16_t radius, uint16_t color, uint8_t rays) {
+    if (radius <= 0 || rays < 3) return; // 参数校验
+
+    // 太阳主体（中心圆，半径为总半径的1/3）
+    int16_t coreRadius = radius / 3;
+    fillCircle(x0, y0, coreRadius, color);
+
+    // 绘制射线
+    startWrite();
+    float angleStep = 2 * PI / rays; // 每条射线的角度间隔
+    int16_t rayLength = radius - coreRadius; // 射线长度
+
+    for (uint8_t i = 0; i < rays; i++) {
+        float angle = i * angleStep;
+        // 射线起点（中心圆边缘）
+        int16_t x1 = x0 + cos(angle) * coreRadius;
+        int16_t y1 = y0 + sin(angle) * coreRadius;
+        // 射线终点（总半径边缘）
+        int16_t x2 = x0 + cos(angle) * radius;
+        int16_t y2 = y0 + sin(angle) * radius;
+
+        writeLine(x1, y1, x2, y2, color);
+    }
+    endWrite();
+}
+
 
 // Draw a triangle
 void Adafruit_GFX::drawTriangle(int16_t x0, int16_t y0,
