@@ -371,44 +371,92 @@ void Adafruit_GFX::fillRoundRect(int16_t x, int16_t y, int16_t w,
 }
 
 // Draw a Pentagram
+// Draw a Pentagram outline
 void Adafruit_GFX::drawPentagram(int16_t x0, int16_t y0,
-        int16_t r0, uint16_t color) {
-	int xa, ya;
-    int xb, yb;
-    int xc, yc;
-    int xd, yd;
-    int xe, ye;
-    xa = x0;
-    ya = y0 - r0;
-    xb = x0 - r0 * sin(PI / 180 * 72);
-    yb = y0 + r0 * -(cos(PI / 180 * 72));
-    xc = x0 - r0 * -(sin(PI / 180 * 36));
-    yc = y0 - r0 * -(cos(PI / 180 * 36));
-    xd = x0 + r0 * -(sin(PI / 180 * 36));
-    yd = y0 - r0 * -(cos(PI / 180 * 36));
-    xe = x0 + r0 * sin(PI / 180 * 72);
-    ye = y0 + r0 * -(cos(PI / 180 * 72));
-    drawLine(xa, ya, xc, yc, color);
-    drawLine(xa, ya, xd, yd, color);
-    drawLine(xb, yb, xc, yc, color);
-	drawLine(xb, yb, xe, ye, color);
-	drawLine(xd, yd, xe, ye, color);
+        int16_t radius, uint16_t color, float rotation) {
+    const float goldenRatio = 0.381966; // (3 - sqrt(5)) / 2
+    
+    int16_t innerRadius = radius * goldenRatio;
+    int16_t points[10][2];
+    
+    // Calculate all vertices
+    for (int i = 0; i < 5; i++) {
+        float outerAngle = rotation + i * 2 * PI / 5 - PI / 2;
+        float innerAngle = outerAngle + PI / 5;
+        
+        // Outer point
+        points[i * 2][0] = x0 + radius * cos(outerAngle);
+        points[i * 2][1] = y0 + radius * sin(outerAngle);
+        
+        // Inner point
+        points[i * 2 + 1][0] = x0 + innerRadius * cos(innerAngle);
+        points[i * 2 + 1][1] = y0 + innerRadius * sin(innerAngle);
+    }
+    
+    // Draw lines to connect vertices
+    for (int i = 0; i < 5; i++) {
+        // From outer point to inner point
+        drawLine(points[i * 2][0], points[i * 2][1],
+                 points[(i * 2 + 1) % 10][0], points[(i * 2 + 1) % 10][1], color);
+        
+        // From inner point to next outer point
+        drawLine(points[i * 2 + 1][0], points[i * 2 + 1][1],
+                 points[(i * 2 + 2) % 10][0], points[(i * 2 + 2) % 10][1], color);
+    }
+}
+// Draw a filled Pentagram
+void Adafruit_GFX::fillPentagram(int16_t x0, int16_t y0,
+        int16_t radius, uint16_t color, float rotation) {
+    const float goldenRatio = 0.381966;
+    
+    int16_t innerRadius = radius * goldenRatio;
+    int16_t points[10][2];
+    
+    // Calculate all vertices
+    for (int i = 0; i < 5; i++) {
+        float outerAngle = rotation + i * 2 * PI / 5 - PI / 2;
+        float innerAngle = outerAngle + PI / 5;
+        
+        // Outer point
+        points[i * 2][0] = x0 + radius * cos(outerAngle);
+        points[i * 2][1] = y0 + radius * sin(outerAngle);
+        
+        // Inner point
+        points[i * 2 + 1][0] = x0 + innerRadius * cos(innerAngle);
+        points[i * 2 + 1][1] = y0 + innerRadius * sin(innerAngle);
+    }
+    
+    // Fill using triangles
+    int16_t centerX = x0;
+    int16_t centerY = y0;
+    
+    for (int i = 0; i < 5; i++) {
+        // Triangle from center to outer point to inner point
+        fillTriangle(centerX, centerY,
+                     points[i * 2][0], points[i * 2][1],
+                     points[(i * 2 + 1) % 10][0], points[(i * 2 + 1) % 10][1], color);
+        
+        // Triangle from center to inner point to next outer point
+        fillTriangle(centerX, centerY,
+                     points[i * 2 + 1][0], points[i * 2 + 1][1],
+                     points[(i * 2 + 2) % 10][0], points[(i * 2 + 2) % 10][1], color);
+    }
 }
 
 // Draw a ellipse outline
-void Adafruit_GFX::drawEllipse(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t a, uint16_t color) {
-    int16_t max_x = ((x1 > x2 ? x1 : x2) + a > 128 ? (x1 > x2 ? x1 : x2) + a : 128);
-    int16_t max_y = ((y1 > y2 ? y1 : y2) + a > 64 ? (y1 > y2 ? y1 : y2) + a : 64);
-    for (int16_t x = ((x1 > x2 ? x2 : x1) - a > 0 ? (x1 > x2 ? x2 : x1) - a : 0 ); x <= max_x; x++) {
-        for (int16_t y = ((y1 > y2 ? y2 : y1) - a > 0 ? (y1 > y2 ? y2 : y1) - a : 0); y <= max_y; y++) {
-            int32_t distance = sqrt((x - x1) * (x - x1) + (y - y1) * (y - y1)) + sqrt((x - x2) * (x - x2) + (y - y2) * (y - y2));
-            if (distance-a == a) {
-                writePixel(x, y, color);
-            }
-        }
-    }
-    endWrite();
-}
+// void Adafruit_GFX::drawEllipse(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t a, uint16_t color) {
+//     int16_t max_x = ((x1 > x2 ? x1 : x2) + a > 128 ? (x1 > x2 ? x1 : x2) + a : 128);
+//     int16_t max_y = ((y1 > y2 ? y1 : y2) + a > 64 ? (y1 > y2 ? y1 : y2) + a : 64);
+//     for (int16_t x = ((x1 > x2 ? x2 : x1) - a > 0 ? (x1 > x2 ? x2 : x1) - a : 0 ); x <= max_x; x++) {
+//         for (int16_t y = ((y1 > y2 ? y2 : y1) - a > 0 ? (y1 > y2 ? y2 : y1) - a : 0); y <= max_y; y++) {
+//             int32_t distance = sqrt((x - x1) * (x - x1) + (y - y1) * (y - y1)) + sqrt((x - x2) * (x - x2) + (y - y2) * (y - y2));
+//             if (distance-a == a) {
+//                 writePixel(x, y, color);
+//             }
+//         }
+//     }
+//     endWrite();
+// }
 
 
 // Draw a triangle
@@ -1389,4 +1437,145 @@ void GFXcanvas16::fillScreen(uint16_t color) {
     }
 }
 
+/**************************************************************************/
+/*!
+  @brief  绘制椭圆轮廓
+  @param  x0  椭圆中心x坐标
+  @param  y0  椭圆中心y坐标  
+  @param  rx  x轴半径
+  @param  ry  y轴半径
+  @param  color  颜色
+*/
+/**************************************************************************/
+void Adafruit_GFX::drawEllipse(int16_t x0, int16_t y0, int16_t rx, int16_t ry, uint16_t color) {
+    // 安全检查
+    if (rx <= 0 || ry <= 0) return;
+    
+    int16_t x, y;
+    int32_t rx2 = rx * rx;
+    int32_t ry2 = ry * ry;
+    int32_t twoRx2 = 2 * rx2;
+    int32_t twoRy2 = 2 * ry2;
+    int32_t p;
+    int32_t px = 0;
+    int32_t py = twoRx2 * ry;
+    
+    // 区域1 - 绘制较平缓的部分
+    x = 0;
+    y = ry;
+    p = (int32_t)(ry2 - (rx2 * ry) + (0.25 * rx2));
+    
+    // 绘制四个对称点（初始点）
+    writePixel(x0 + x, y0 + y, color);
+    writePixel(x0 - x, y0 + y, color);
+    writePixel(x0 + x, y0 - y, color);
+    writePixel(x0 - x, y0 - y, color);
+    
+    while (px < py) {
+        x++;
+        px += twoRy2;
+        if (p < 0) {
+            p += ry2 + px;
+        } else {
+            y--;
+            py -= twoRx2;
+            p += ry2 + px - py;
+        }
+        // 绘制四个对称点
+        writePixel(x0 + x, y0 + y, color);
+        writePixel(x0 - x, y0 + y, color);
+        writePixel(x0 + x, y0 - y, color);
+        writePixel(x0 - x, y0 - y, color);
+    }
+    
+    // 区域2 - 绘制较陡峭的部分
+    p = (int32_t)(ry2 * (x + 0.5) * (x + 0.5) + rx2 * (y - 1) * (y - 1) - rx2 * ry2);
+    
+    while (y > 0) {
+        y--;
+        py -= twoRx2;
+        if (p > 0) {
+            p += rx2 - py;
+        } else {
+            x++;
+            px += twoRy2;
+            p += rx2 - py + px;
+        }
+        // 绘制四个对称点
+        writePixel(x0 + x, y0 + y, color);
+        writePixel(x0 - x, y0 + y, color);
+        writePixel(x0 + x, y0 - y, color);
+        writePixel(x0 - x, y0 - y, color);
+    }
+}
 
+/**************************************************************************/
+/*!
+  @brief  填充椭圆
+  @param  x0  椭圆中心x坐标
+  @param  y0  椭圆中心y坐标  
+  @param  rx  x轴半径
+  @param  ry  y轴半径
+  @param  color  颜色
+*/
+/**************************************************************************/
+void Adafruit_GFX::fillEllipse(int16_t x0, int16_t y0, int16_t rx, int16_t ry, uint16_t color) {
+    // 安全检查
+    if (rx <= 0 || ry <= 0) return;
+    
+    int16_t x, y;
+    int32_t rx2 = rx * rx;
+    int32_t ry2 = ry * ry;
+    int32_t twoRx2 = 2 * rx2;
+    int32_t twoRy2 = 2 * ry2;
+    int32_t p;
+    int32_t px = 0;
+    int32_t py = twoRx2 * ry;
+    
+    x = 0;
+    y = ry;
+    p = (int32_t)(ry2 - (rx2 * ry) + (0.25 * rx2));
+    
+    // 绘制初始扫描线（水平线填充）
+    writeFastHLine(x0 - x, y0 + y, 2 * x + 1, color);
+    if (y != 0) {
+        writeFastHLine(x0 - x, y0 - y, 2 * x + 1, color);
+    }
+    
+    while (px < py) {
+        x++;
+        px += twoRy2;
+        if (p < 0) {
+            p += ry2 + px;
+        } else {
+            y--;
+            py -= twoRx2;
+            p += ry2 + px - py;
+        }
+        // 绘制扫描线
+        writeFastHLine(x0 - x, y0 + y, 2 * x + 1, color);
+        if (y != 0) {
+            writeFastHLine(x0 - x, y0 - y, 2 * x + 1, color);
+        }
+    }
+    
+    // 区域2
+    p = (int32_t)(ry2 * (x + 0.5) * (x + 0.5) + rx2 * (y - 1) * (y - 1) - rx2 * ry2);
+    
+    while (y > 0) {
+        y--;
+        py -= twoRx2;
+        if (p > 0) {
+            p += rx2 - py;
+        } else {
+            x++;
+            px += twoRy2;
+            p += rx2 - py + px;
+        }
+        // 绘制扫描线
+        writeFastHLine(x0 - x, y0 + y, 2 * x + 1, color);
+        if (y != 0) {
+            writeFastHLine(x0 - x, y0 - y, 2 * x + 1, color);
+        }
+    }
+}
