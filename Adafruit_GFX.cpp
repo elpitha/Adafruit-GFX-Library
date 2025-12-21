@@ -410,6 +410,54 @@ void Adafruit_GFX::drawEllipse(int16_t x1, int16_t y1, int16_t x2, int16_t y2, i
     endWrite();
 }
 
+// Draw a heart outline (parametric curve)
+void Adafruit_GFX::drawHeart(int16_t x0, int16_t y0, int16_t size,
+        uint16_t color, int16_t samples) {
+
+    if (size <= 0) return;
+
+    // 限制采样点，避免 UNO 上太慢
+
+    if (samples < 20)  samples = 20;
+    if (samples > 360) samples = 360;
+
+    // 经典心形参数方程：
+    // x = 16 sin^3(t)
+    // y = 13 cos(t) - 5 cos(2t) - 2 cos(3t) - cos(4t)
+    // 归一化后缩放到 size，并将 y 方向翻转以适配屏幕坐标（y 向下为正）
+    const float two_pi_f = 6.283185307179586f;
+
+    // 粗略归一化：x 振幅约 16，y 振幅约 17
+    float sx = (float)size / 16.0f;
+    float sy = (float)size / 17.0f;
+
+    // 起点
+    float t = 0.0f;
+    float s = sinf(t), c = cosf(t);
+    float fx = 16.0f * s * s * s;
+    float fy = 13.0f * c - 5.0f * cosf(2.0f * t) - 2.0f * cosf(3.0f * t) - cosf(4.0f * t);
+
+    int16_t px = x0 + (int16_t)lroundf(fx * sx);
+    int16_t py = y0 - (int16_t)lroundf(fy * sy);
+
+    // 连线绘制闭合曲线
+    for (int16_t i = 1; i <= samples; i++) {
+        t = two_pi_f * (float)i / (float)samples;
+        s = sinf(t); c = cosf(t);
+
+        fx = 16.0f * s * s * s;
+        fy = 13.0f * c - 5.0f * cosf(2.0f * t) - 2.0f * cosf(3.0f * t) - cosf(4.0f * t);
+
+        int16_t nx = x0 + (int16_t)lroundf(fx * sx);
+        int16_t ny = y0 - (int16_t)lroundf(fy * sy);
+
+        drawLine(px, py, nx, ny, color);
+        px = nx;
+        py = ny;
+    }
+}
+
+
 
 // Draw a triangle
 void Adafruit_GFX::drawTriangle(int16_t x0, int16_t y0,
