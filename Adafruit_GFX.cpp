@@ -548,6 +548,68 @@ void Adafruit_GFX::fillTriangle(int16_t x0, int16_t y0,
     endWrite();
 }
 
+// 在 drawTriangle 实现之后添加
+
+void Adafruit_GFX::drawCrescent(int16_t x, int16_t y, 
+                               int16_t outerRadius, int16_t innerRadius,
+                               uint16_t color) {
+    // 参数检查
+    if (outerRadius <= 0 || innerRadius <= 0 || innerRadius >= outerRadius) {
+        return; // 无效参数
+    }
+    
+    // 计算偏移量（内圆相对于外圆的偏移）
+    int16_t offset = outerRadius - innerRadius;
+    
+    // 绘制月牙（通过两个圆组合）
+    for (int16_t i = -outerRadius; i <= outerRadius; i++) {
+        for (int16_t j = -outerRadius; j <= outerRadius; j++) {
+            // 到外圆圆心的距离
+            int32_t distOuter = i * i + j * j;
+            // 到内圆圆心的距离（向右偏移）
+            int32_t distInner = (i - offset) * (i - offset) + j * j;
+            
+            // 在外圆内但不在内圆内的点
+            if (distOuter <= outerRadius * outerRadius && 
+                distInner > innerRadius * innerRadius) {
+                writePixel(x + i, y + j, color);
+            }
+        }
+    }
+}
+
+void Adafruit_GFX::fillCrescent(int16_t x, int16_t y,
+                               int16_t outerRadius, int16_t innerRadius,
+                               uint16_t color) {
+    // 填充月牙可以使用水平线扫描优化
+    if (outerRadius <= 0 || innerRadius <= 0 || innerRadius >= outerRadius) {
+        return;
+    }
+    
+    int16_t offset = outerRadius - innerRadius;
+    
+    for (int16_t j = -outerRadius; j <= outerRadius; j++) {
+        // 计算当前行的左右边界
+        int16_t xStart = -1, xEnd = -1;
+        
+        for (int16_t i = -outerRadius; i <= outerRadius; i++) {
+            int32_t distOuter = i * i + j * j;
+            int32_t distInner = (i - offset) * (i - offset) + j * j;
+            
+            if (distOuter <= outerRadius * outerRadius && 
+                distInner > innerRadius * innerRadius) {
+                if (xStart == -1) xStart = i;
+                xEnd = i;
+            }
+        }
+        
+        // 绘制当前行的水平线
+        if (xStart != -1 && xEnd != -1) {
+            drawFastHLine(x + xStart, y + j, xEnd - xStart + 1, color);
+        }
+    }
+}
+
 // BITMAP / XBITMAP / GRAYSCALE / RGB BITMAP FUNCTIONS ---------------------
 
 // Draw a PROGMEM-resident 1-bit image at the specified (x,y) position,
