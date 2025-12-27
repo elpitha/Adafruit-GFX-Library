@@ -410,6 +410,54 @@ void Adafruit_GFX::drawEllipse(int16_t x1, int16_t y1, int16_t x2, int16_t y2, i
     endWrite();
 }
 
+// Draw a heart outline (parametric curve)
+void Adafruit_GFX::drawHeart(int16_t x0, int16_t y0, int16_t size,
+        uint16_t color, int16_t samples) {
+
+    if (size <= 0) return;
+
+    // 限制采样点，避免 UNO 上太慢
+
+    if (samples < 20)  samples = 20;
+    if (samples > 360) samples = 360;
+
+    // 经典心形参数方程：
+    // x = 16 sin^3(t)
+    // y = 13 cos(t) - 5 cos(2t) - 2 cos(3t) - cos(4t)
+    // 归一化后缩放到 size，并将 y 方向翻转以适配屏幕坐标（y 向下为正）
+    const float two_pi_f = 6.283185307179586f;
+
+    // 粗略归一化：x 振幅约 16，y 振幅约 17
+    float sx = (float)size / 16.0f;
+    float sy = (float)size / 17.0f;
+
+    // 起点
+    float t = 0.0f;
+    float s = sinf(t), c = cosf(t);
+    float fx = 16.0f * s * s * s;
+    float fy = 13.0f * c - 5.0f * cosf(2.0f * t) - 2.0f * cosf(3.0f * t) - cosf(4.0f * t);
+
+    int16_t px = x0 + (int16_t)lroundf(fx * sx);
+    int16_t py = y0 - (int16_t)lroundf(fy * sy);
+
+    // 连线绘制闭合曲线
+    for (int16_t i = 1; i <= samples; i++) {
+        t = two_pi_f * (float)i / (float)samples;
+        s = sinf(t); c = cosf(t);
+
+        fx = 16.0f * s * s * s;
+        fy = 13.0f * c - 5.0f * cosf(2.0f * t) - 2.0f * cosf(3.0f * t) - cosf(4.0f * t);
+
+        int16_t nx = x0 + (int16_t)lroundf(fx * sx);
+        int16_t ny = y0 - (int16_t)lroundf(fy * sy);
+
+        drawLine(px, py, nx, ny, color);
+        px = nx;
+        py = ny;
+    }
+}
+
+
 
 // Draw a triangle
 void Adafruit_GFX::drawTriangle(int16_t x0, int16_t y0,
@@ -498,6 +546,68 @@ void Adafruit_GFX::fillTriangle(int16_t x0, int16_t y0,
         writeFastHLine(a, y, b-a+1, color);
     }
     endWrite();
+}
+
+// 在 drawTriangle 实现之后添加
+
+void Adafruit_GFX::drawCrescent(int16_t x, int16_t y, 
+                               int16_t outerRadius, int16_t innerRadius,
+                               uint16_t color) {
+    // 参数检查
+    if (outerRadius <= 0 || innerRadius <= 0 || innerRadius >= outerRadius) {
+        return; // 无效参数
+    }
+    
+    // 计算偏移量（内圆相对于外圆的偏移）
+    int16_t offset = outerRadius - innerRadius;
+    
+    // 绘制月牙（通过两个圆组合）
+    for (int16_t i = -outerRadius; i <= outerRadius; i++) {
+        for (int16_t j = -outerRadius; j <= outerRadius; j++) {
+            // 到外圆圆心的距离
+            int32_t distOuter = i * i + j * j;
+            // 到内圆圆心的距离（向右偏移）
+            int32_t distInner = (i - offset) * (i - offset) + j * j;
+            
+            // 在外圆内但不在内圆内的点
+            if (distOuter <= outerRadius * outerRadius && 
+                distInner > innerRadius * innerRadius) {
+                writePixel(x + i, y + j, color);
+            }
+        }
+    }
+}
+
+void Adafruit_GFX::fillCrescent(int16_t x, int16_t y,
+                               int16_t outerRadius, int16_t innerRadius,
+                               uint16_t color) {
+    // 填充月牙可以使用水平线扫描优化
+    if (outerRadius <= 0 || innerRadius <= 0 || innerRadius >= outerRadius) {
+        return;
+    }
+    
+    int16_t offset = outerRadius - innerRadius;
+    
+    for (int16_t j = -outerRadius; j <= outerRadius; j++) {
+        // 计算当前行的左右边界
+        int16_t xStart = -1, xEnd = -1;
+        
+        for (int16_t i = -outerRadius; i <= outerRadius; i++) {
+            int32_t distOuter = i * i + j * j;
+            int32_t distInner = (i - offset) * (i - offset) + j * j;
+            
+            if (distOuter <= outerRadius * outerRadius && 
+                distInner > innerRadius * innerRadius) {
+                if (xStart == -1) xStart = i;
+                xEnd = i;
+            }
+        }
+        
+        // 绘制当前行的水平线
+        if (xStart != -1 && xEnd != -1) {
+            drawFastHLine(x + xStart, y + j, xEnd - xStart + 1, color);
+        }
+    }
 }
 
 // BITMAP / XBITMAP / GRAYSCALE / RGB BITMAP FUNCTIONS ---------------------
