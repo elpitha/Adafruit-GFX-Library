@@ -370,42 +370,100 @@ void Adafruit_GFX::fillRoundRect(int16_t x, int16_t y, int16_t w,
     endWrite();
 }
 
-// Draw a Pentagram
+// Draw a pentagram outline centered at (x0, y0) with an outer radius of r
 void Adafruit_GFX::drawPentagram(int16_t x0, int16_t y0,
-        int16_t r0, uint16_t color) {
-	int xa, ya;
-    int xb, yb;
-    int xc, yc;
-    int xd, yd;
-    int xe, ye;
-    xa = x0;
-    ya = y0 - r0;
-    xb = x0 - r0 * sin(PI / 180 * 72);
-    yb = y0 + r0 * -(cos(PI / 180 * 72));
-    xc = x0 - r0 * -(sin(PI / 180 * 36));
-    yc = y0 - r0 * -(cos(PI / 180 * 36));
-    xd = x0 + r0 * -(sin(PI / 180 * 36));
-    yd = y0 - r0 * -(cos(PI / 180 * 36));
-    xe = x0 + r0 * sin(PI / 180 * 72);
-    ye = y0 + r0 * -(cos(PI / 180 * 72));
-    drawLine(xa, ya, xc, yc, color);
-    drawLine(xa, ya, xd, yd, color);
-    drawLine(xb, yb, xc, yc, color);
-	drawLine(xb, yb, xe, ye, color);
-	drawLine(xd, yd, xe, ye, color);
+        int16_t r, uint16_t color) {
+    if (r <= 0) {
+        return;
+    }
+
+    int16_t x[5];
+    int16_t y[5];
+    const float angleStep  = 2.0f * PI / 5.0f;
+    const float startAngle = -PI / 2.0f; // Start at the top point
+
+    for (uint8_t i = 0; i < 5; ++i) {
+        float angle = startAngle + i * angleStep;
+        float xr = (float)r * cos(angle);
+        float yr = (float)r * sin(angle);
+        x[i] = x0 + (int16_t)((xr >= 0.0f) ? (xr + 0.5f) : (xr - 0.5f));
+        y[i] = y0 + (int16_t)((yr >= 0.0f) ? (yr + 0.5f) : (yr - 0.5f));
+    }
+
+    static const uint8_t order[5] = {0, 2, 4, 1, 3};
+
+    startWrite();
+    for (uint8_t i = 0; i < 5; ++i) {
+        uint8_t from = order[i];
+        uint8_t to   = order[(i + 1) % 5];
+        writeLine(x[from], y[from], x[to], y[to], color);
+    }
+    endWrite();
 }
 
-// Draw a ellipse outline
-void Adafruit_GFX::drawEllipse(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t a, uint16_t color) {
-    int16_t max_x = ((x1 > x2 ? x1 : x2) + a > 128 ? (x1 > x2 ? x1 : x2) + a : 128);
-    int16_t max_y = ((y1 > y2 ? y1 : y2) + a > 64 ? (y1 > y2 ? y1 : y2) + a : 64);
-    for (int16_t x = ((x1 > x2 ? x2 : x1) - a > 0 ? (x1 > x2 ? x2 : x1) - a : 0 ); x <= max_x; x++) {
-        for (int16_t y = ((y1 > y2 ? y2 : y1) - a > 0 ? (y1 > y2 ? y2 : y1) - a : 0); y <= max_y; y++) {
-            int32_t distance = sqrt((x - x1) * (x - x1) + (y - y1) * (y - y1)) + sqrt((x - x2) * (x - x2) + (y - y2) * (y - y2));
-            if (distance-a == a) {
-                writePixel(x, y, color);
-            }
+// Draw an ellipse outline
+void Adafruit_GFX::drawEllipse(int16_t x0, int16_t y0, int16_t rx, int16_t ry,
+                              uint16_t color) {
+    if (rx < 0) rx = -rx;
+    if (ry < 0) ry = -ry;
+
+    if (rx == 0) {
+        drawFastVLine(x0, y0 - ry, 2 * ry + 1, color);
+        return;
+    }
+    if (ry == 0) {
+        drawFastHLine(x0 - rx, y0, 2 * rx + 1, color);
+        return;
+    }
+
+    int32_t xLeft   = (int32_t)x0 - rx;
+    int32_t xRight  = (int32_t)x0 + rx;
+    int32_t yTop    = (int32_t)y0 - ry;
+    int32_t yBottom = (int32_t)y0 + ry;
+
+    // Bresenham-style ellipse algorithm (Alois Zingl, public domain):
+    // https://members.chello.at/easyfilter/bresenham.html
+    int32_t a  = xRight - xLeft;
+    int32_t b  = yBottom - yTop;
+    int32_t b1 = b & 1;
+    int32_t dx = 4 * (1 - a) * b * b;
+    int32_t dy = 4 * (b1 + 1) * a * a;
+    int32_t err = dx + dy + b1 * a * a;
+    int32_t e2;
+    int32_t bOrig = b;
+
+    yTop += (b + 1) / 2;
+    yBottom = yTop - b1;
+    a *= 8 * a;
+    b1 = 8 * b * b;
+
+    startWrite();
+    do {
+        writePixel((int16_t)xRight,  (int16_t)yTop,    color);
+        writePixel((int16_t)xLeft,   (int16_t)yTop,    color);
+        writePixel((int16_t)xLeft,   (int16_t)yBottom, color);
+        writePixel((int16_t)xRight,  (int16_t)yBottom, color);
+
+        e2 = 2 * err;
+        if (e2 <= dy) {
+            yTop++;
+            yBottom--;
+            err += dy += a;
         }
+        if (e2 >= dx || 2 * err > dy) {
+            xLeft++;
+            xRight--;
+            err += dx += b1;
+        }
+    } while (xLeft <= xRight);
+
+    while (yTop - yBottom < bOrig) {
+        writePixel((int16_t)(xLeft - 1),  (int16_t)yTop,    color);
+        writePixel((int16_t)(xRight + 1), (int16_t)yTop,    color);
+        yTop++;
+        writePixel((int16_t)(xLeft - 1),  (int16_t)yBottom, color);
+        writePixel((int16_t)(xRight + 1), (int16_t)yBottom, color);
+        yBottom--;
     }
     endWrite();
 }
@@ -1388,5 +1446,4 @@ void GFXcanvas16::fillScreen(uint16_t color) {
         }
     }
 }
-
 
